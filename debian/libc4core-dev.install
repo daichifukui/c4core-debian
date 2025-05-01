@@ -1,0 +1,3 @@
+usr/include/c4
+usr/lib/cmake/c4core
+usr/lib/*/libc4core.so

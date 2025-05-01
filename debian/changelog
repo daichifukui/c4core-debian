@@ -1,0 +1,5 @@
+c4core (0.2.6-1) unstable; urgency=medium
+
+  * Initial release. Closes: #1017088
+
+ -- Bastian Germann <bage@debian.org>  Thu, 01 May 2025 07:31:06 +0000

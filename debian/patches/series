@@ -1,0 +1,4 @@
+0001-Use-libfast-float-dev-package.patch
+0002-Use-debugbreak-package.patch
+0003-multiarch.patch
+0004-Prevent-git-exec.patch
