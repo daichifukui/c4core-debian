@@ -27,7 +27,7 @@ Description: low-latency, low-level C++ library
 
 Package: libc4core-dev
 Architecture: any
-Depends: ${misc:Depends}, libc4core0 (= ${binary:Version})
+Depends: ${misc:Depends}, libc4core0 (= ${binary:Version}), debugbreak
 Section: libdevel
 Description: low-latency, low-level C++ library (development files)
  c4core is a library of low-level C++ utilities,
