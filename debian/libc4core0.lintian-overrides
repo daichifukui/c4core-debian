@@ -1,0 +1,4 @@
+# Upstream does not provide a stable SONAME, it includes full version.
+# This is intentional, confirmed with upstream developer.
+# This might change after the release of the first stable 1.x.x
+libc4core0: package-name-doesnt-match-sonames

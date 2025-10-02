@@ -4,17 +4,18 @@ Upstream-Contact: Joao Paulo Magalhaes <dev@jpmag.me>
 Source: https://github.com/biojppm/c4core
 
 Files:     *
-Copyright: 2018 Joao Paulo Magalhaes <dev@jpmag.me>
+Copyright: 2018-2025 Joao Paulo Magalhaes <dev@jpmag.me>
 License:   Expat
 
 Files: debian/*
 Copyright: 2023, Fukui Daichi <a.dog.will.talk@akane.waseda.jp>
+           2025, Gabriel Barrantes <gabriel.barrantes.dev@outlook.com>
 License: Expat
 
 Files:
  cmake/ExternalProjectUtils.cmake
  cmake/c4Doxygen.cmake
-Copyright: 2017, 2019, Joao Paulo Magalhaes <dev@jpmag.me>
+Copyright: 2017, 2019, 2025, Joao Paulo Magalhaes <dev@jpmag.me>
 License: Expat
 
 Files: src/c4/ext/rng/rng.hpp
