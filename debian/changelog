@@ -1,3 +1,18 @@
+c4core (0.2.11-1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/control:
+    - Bump Standards-Version to 4.7.3.
+    - Add Vcs-Git and Vcs-Browser fields.
+    - Mark Multi-arch same.
+  * debian/copyright:
+    - Update copyright years.
+  * debian/salsa-ci.yml: Add CI configuration for Salsa.
+  * debian/watch: Migrate to version 5 format.
+  * debian/gbp.conf: Add basic git-buildpackage configuration.
+
+ -- Gabriel Barrantes <gabriel.barrantes.dev@outlook.com>  Fri, 10 Oct 2025 00:21:45 +0000
+
 c4core (0.2.7-1) unstable; urgency=medium
 
   * New upstream release
