@@ -5,6 +5,8 @@ Maintainer: Gabriel Barrantes <gabriel.barrantes.dev@outlook.com>
 Build-Depends: cmake, debhelper-compat (= 13), debugbreak
 Standards-Version: 4.7.2
 Homepage: https://github.com/biojppm/c4core
+Vcs-Browser: https://salsa.debian.org/debian/c4core
+Vcs-Git: https://salsa.debian.org/debian/c4core.git
 Rules-Requires-Root: no
 
 Package: libc4core0
