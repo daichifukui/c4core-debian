@@ -11,6 +11,7 @@ Rules-Requires-Root: no
 
 Package: libc4core0
 Architecture: any
+Multi-Arch: same
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: low-latency, low-level C++ library
  c4core is a library of low-level C++ utilities,
@@ -29,6 +30,7 @@ Description: low-latency, low-level C++ library
 
 Package: libc4core-dev
 Architecture: any
+Multi-Arch: same
 Depends: ${misc:Depends}, libc4core0 (= ${binary:Version}), debugbreak
 Section: libdevel
 Description: low-latency, low-level C++ library (development files)
