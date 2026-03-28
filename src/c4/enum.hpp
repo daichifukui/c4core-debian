@@ -58,6 +58,7 @@ public:
 
     template<size_t N>
     EnumSymbols(Sym const (&p)[N]) : m_symbols(p), m_num(N) {}
+    EnumSymbols(Sym const *p, size_t N) : m_symbols(p), m_num(N) {}
 
     size_t size() const { return m_num; }
     bool empty() const { return m_num == 0; }
@@ -89,7 +90,7 @@ private:
  * type. Failure to provide a specialization will cause a linker
  * error. */
 template<class Enum>
-EnumSymbols<Enum> const esyms();
+EnumSymbols<Enum> esyms();
 
 
 /** return the offset for an enum symbol class. For example,
