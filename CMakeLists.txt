@@ -1,12 +1,14 @@
 cmake_minimum_required(VERSION 3.13 FATAL_ERROR)
+cmake_policy(SET CMP0048 NEW) # pass VERSION to project()
 project(c4core
+    VERSION 0.2.11
     DESCRIPTION "Multiplatform low-level C++ utilities"
     HOMEPAGE_URL "https://github.com/biojppm/c4core"
     LANGUAGES CXX)
 include(./cmake/c4Project.cmake)
 include(./compat.cmake)
 
-c4_project(VERSION 0.2.7
+c4_project(VERSION 0.2.11
     AUTHOR "Joao Paulo Magalhaes <dev@jpmag.me>")
 
 option(C4CORE_INSTALL "create install target" ON)
@@ -48,6 +50,8 @@ set(C4CORE_SRC_FILES
     c4/preprocessor.hpp
     c4/restrict.hpp
     c4/span.hpp
+    c4/std/span.hpp
+    c4/std/span_fwd.hpp
     c4/std/std.hpp
     c4/std/std_fwd.hpp
     c4/std/string.hpp
@@ -130,8 +134,9 @@ function(c4core_setup_clang_tidy rootdir)
         list(FILTER srcs EXCLUDE REGEX ${e})
     endforeach()
     set(cmd ${srcs} -p ${CMAKE_BINARY_DIR}
-            "--config-file=${rootdir}/.clang-tidy"
-            "--header-filter=${rootdir}/src/c4/.*pp|${rootdir}/src/c4/std/.*pp")
+        "--extra-arg=-DCLANG_TIDY"  # https://stackoverflow.com/questions/62838193/clang-tidy-10-is-ignoring-my-nolint-commands
+        "--config-file=${rootdir}/.clang-tidy"
+        "--header-filter=${rootdir}/src/c4/.*pp|${rootdir}/src/c4/std/.*pp")
     add_custom_target(c4core-clang-tidy
         COMMAND ${CMAKE_COMMAND} -E cat ${CMAKE_BINARY_DIR}/compile_commands.json
         COMMAND ${CLANG_TIDY} --version
