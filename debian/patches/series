@@ -2,5 +2,5 @@
 0002-Use-debugbreak-package.patch
 0003-multiarch.patch
 0004-Prevent-git-exec.patch
-
 0005-Multiarch-same.patch
+0006-Soversion.patch
