@@ -1,3 +1,12 @@
+c4core (0.2.11-2) UNRELEASED; urgency=medium
+
+  * debian/patches:
+    - Add patch to allow coinstall (Closes: #1133806)
+    - Set proper soversion (Closes: #1134117)
+  * debian/libc4core0.symbols: add symbols
+
+ -- Gabriel Barrantes <gabriel.barrantes.dev@outlook.com>  Sun, 26 Apr 2026 01:51:33 +0000
+
 c4core (0.2.11-1) unstable; urgency=medium
 
   * New upstream release.
