@@ -8,8 +8,9 @@ markupsafe
 Frozen-Flask
 requests
 mmh3
-numpy==1.23.1
+numpy
 bokeh<3.0
 selenium
 matplotlib
 prettytable
+filelock
