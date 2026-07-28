@@ -1,5 +1,5 @@
-#ifndef _C4_CHARCONV_HPP_
-#define _C4_CHARCONV_HPP_
+#ifndef C4_CHARCONV_HPP_
+#define C4_CHARCONV_HPP_
 
 /** @file charconv.hpp Lightweight generic type-safe wrappers for
  * converting individual values to/from strings.
@@ -281,7 +281,7 @@ template<> struct charconv_digits_<1u, true> // int8_t
     static constexpr csubstr min_value_oct() noexcept { return csubstr("200"); }
     static constexpr csubstr min_value_bin() noexcept { return csubstr("10000000"); }
     static constexpr csubstr max_value_dec() noexcept { return csubstr("127"); }
-    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !((str.len < 3) || (str.len == 3 && str[0] <= '1')); }
+    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !((str.len < 3) || (str.len == 3 && str.str[0] <= '1')); }
 };
 template<> struct charconv_digits_<1u, false> // uint8_t
 {
@@ -296,7 +296,7 @@ template<> struct charconv_digits_<1u, false> // uint8_t
         maxdigits_hex_nopfx =     2, // 255 0xff
     };
     static constexpr csubstr max_value_dec() noexcept { return csubstr("255"); }
-    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !((str.len < 3) || (str.len == 3 && str[0] <= '3')); }
+    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !((str.len < 3) || (str.len == 3 && str.str[0] <= '3')); }
 };
 template<> struct charconv_digits_<2u, true> // int16_t
 {
@@ -316,7 +316,7 @@ template<> struct charconv_digits_<2u, true> // int16_t
     static constexpr csubstr min_value_oct() noexcept { return csubstr("100000"); }
     static constexpr csubstr min_value_bin() noexcept { return csubstr("1000000000000000"); }
     static constexpr csubstr max_value_dec() noexcept { return csubstr("32767"); }
-    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !((str.len < 6)); }
+    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !(str.len < 6); }
 };
 template<> struct charconv_digits_<2u, false> // uint16_t
 {
@@ -331,7 +331,7 @@ template<> struct charconv_digits_<2u, false> // uint16_t
         maxdigits_hex_nopfx =      4, // 65535 0xffff
     };
     static constexpr csubstr max_value_dec() noexcept { return csubstr("65535"); }
-    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !((str.len < 6) || (str.len == 6 && str[0] <= '1')); }
+    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !((str.len < 6) || (str.len == 6 && str.str[0] <= '1')); }
 };
 template<> struct charconv_digits_<4u, true> // int32_t
 {
@@ -351,7 +351,7 @@ template<> struct charconv_digits_<4u, true> // int32_t
     static constexpr csubstr min_value_oct() noexcept { return csubstr("20000000000"); }
     static constexpr csubstr min_value_bin() noexcept { return csubstr("10000000000000000000000000000000"); }
     static constexpr csubstr max_value_dec() noexcept { return csubstr("2147483647"); }
-    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !((str.len < 11) || (str.len == 11 && str[0] <= '1')); }
+    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !((str.len < 11) || (str.len == 11 && str.str[0] <= '1')); }
 };
 template<> struct charconv_digits_<4u, false> // uint32_t
 {
@@ -366,7 +366,7 @@ template<> struct charconv_digits_<4u, false> // uint32_t
         maxdigits_hex_nopfx =      8, // len=10: 4294967295 0xffffffff
     };
     static constexpr csubstr max_value_dec() noexcept { return csubstr("4294967295"); }
-    static constexpr bool is_oct_overflow(csubstr str) noexcept { return !((str.len < 11) || (str.len == 11 && str[0] <= '3')); }
+    static constexpr bool is_oct_overflow(csubstr str) noexcept { return !((str.len < 11) || (str.len == 11 && str.str[0] <= '3')); }
 };
 template<> struct charconv_digits_<8u, true> // int64_t
 {
@@ -385,7 +385,7 @@ template<> struct charconv_digits_<8u, true> // int64_t
     static constexpr csubstr min_value_oct() noexcept { return csubstr("1000000000000000000000"); }
     static constexpr csubstr min_value_bin() noexcept { return csubstr("1000000000000000000000000000000000000000000000000000000000000000"); }
     static constexpr csubstr max_value_dec() noexcept { return csubstr("9223372036854775807"); }
-    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !((str.len < 22)); }
+    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !(str.len < 22); }
 };
 template<> struct charconv_digits_<8u, false> // uint64_t
 {
@@ -400,13 +400,12 @@ template<> struct charconv_digits_<8u, false> // uint64_t
         maxdigits_hex_nopfx =     16, // len=18: 18446744073709551615 0xffffffffffffffff
     };
     static constexpr csubstr max_value_dec() noexcept { return csubstr("18446744073709551615"); }
-    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !((str.len < 22) || (str.len == 22 && str[0] <= '1')); }
+    static constexpr bool    is_oct_overflow(csubstr str) noexcept { return !((str.len < 22) || (str.len == 22 && str.str[0] <= '1')); }
 };
 } // namespace detail
 
 // Helper macros, undefined below
-#define _c4append(c) { if(C4_LIKELY(pos < buf.len)) { buf.str[pos++] = static_cast<char>(c); } else { ++pos; } }
-#define _c4appendhex(i) { if(C4_LIKELY(pos < buf.len)) { buf.str[pos++] = hexchars[i]; } else { ++pos; } }
+#define c4append_(c) { if C4_LIKELY(pos < buf.len) { buf.str[pos++] = static_cast<char>(c); } else { ++pos; } }
 
 /** @endcond */
 
@@ -484,16 +483,26 @@ auto digits_dec(T v) noexcept
                     return (v >= 1000000000000000000) ? 19u : 18u;
             }
             else if(v >= 10000000000000000) // 17
+            {
                 return 17u;
+            }
             else
+            {
                 return(v >= 1000000000000000) ? 16u : 15u;
+            }
         }
         else if(v >= 1000000000000) // 13
+        {
             return (v >= 10000000000000) ? 14u : 13u;
+        }
         else if(v >= 100000000000) // 12
+        {
             return 12;
+        }
         else
+        {
             return(v >= 10000000000) ? 11u : 10u;
+        }
     }
     else if(v >= 10000) // 5 [5-9] range
     {
@@ -505,9 +514,13 @@ auto digits_dec(T v) noexcept
             return (v >= 100000) ? 6u : 5u;
     }
     else if(v >= 100)
+    {
         return (v >= 1000) ? 4u : 3u;
+    }
     else
+    {
         return (v >= 10) ? 2u : 1u;
+    }
 }
 
 
@@ -540,24 +553,24 @@ C4_CONSTEXPR14 C4_ALWAYS_INLINE unsigned digits_oct(T v_) noexcept
                                         unsigned,
                                         typename std::make_unsigned<T>::type>::type;
     U v = (U) v_;  // safe because we require v_ >= 0 // NOLINT
-    uint32_t __n = 1;
+    uint32_t n_ = 1;
     enum : U {
-        __b2 = 64u,
-        __b3 = 64u * 8u,
-        __b4 = 64u * 8u * 8u,
+        b2_ = 64u,
+        b3_ = 64u * 8u,
+        b4_ = 64u * 8u * 8u,
     };
     while(true)
 	{
         if(v < 8u)
-            return __n;
-        else if(v < __b2)
-            return __n + 1;
-        else if(v < __b3)
-            return __n + 2;
-        else if(v < __b4)
-            return __n + 3;
-        v /= (U) __b4;
-        __n += 4;
+            return n_;
+        else if(v < b2_)
+            return n_ + 1;
+        else if(v < b3_)
+            return n_ + 2;
+        else if(v < b4_)
+            return n_ + 3;
+        v /= (U) b4_;
+        n_ += 4;
 	}
 }
 
@@ -703,7 +716,7 @@ C4_ALWAYS_INLINE size_t write_dec(substr buf, T v) noexcept
     C4_STATIC_ASSERT(std::is_integral<T>::value);
     C4_ASSERT(v >= 0);
     unsigned digits = digits_dec(v);
-    if(C4_LIKELY(buf.len >= digits))
+    if C4_LIKELY(buf.len >= digits)
         write_dec_unchecked(buf, v, digits);
     return digits;
 }
@@ -722,7 +735,7 @@ C4_ALWAYS_INLINE size_t write_hex(substr buf, T v) noexcept
     C4_STATIC_ASSERT(std::is_integral<T>::value);
     C4_ASSERT(v >= 0);
     unsigned digits = digits_hex(v);
-    if(C4_LIKELY(buf.len >= digits))
+    if C4_LIKELY(buf.len >= digits)
         write_hex_unchecked(buf, v, digits);
     return digits;
 }
@@ -741,7 +754,7 @@ C4_ALWAYS_INLINE size_t write_oct(substr buf, T v) noexcept
     C4_STATIC_ASSERT(std::is_integral<T>::value);
     C4_ASSERT(v >= 0);
     unsigned digits = digits_oct(v);
-    if(C4_LIKELY(buf.len >= digits))
+    if C4_LIKELY(buf.len >= digits)
         write_oct_unchecked(buf, v, digits);
     return digits;
 }
@@ -761,7 +774,7 @@ C4_ALWAYS_INLINE size_t write_bin(substr buf, T v) noexcept
     C4_ASSERT(v >= 0);
     unsigned digits = digits_bin(v);
     C4_ASSERT(digits > 0);
-    if(C4_LIKELY(buf.len >= digits))
+    if C4_LIKELY(buf.len >= digits)
         write_bin_unchecked(buf, v, digits);
     return digits;
 }
@@ -792,36 +805,36 @@ size_t write_num_digits(substr buf, T v, size_t num_digits) noexcept
 /** @endcond */
 
 
-/** same as c4::write_dec(), but pad with zeroes on the left
- * such that the resulting string is @p num_digits wide.
- * If the given number is requires more than num_digits, then the number prevails. */
+/** same as c4::write_dec(), but pad with zeroes on the left such that
+ * the resulting string is @p num_digits wide.  If the given number
+ * requires more than num_digits, then the number prevails. */
 template<class T>
 C4_ALWAYS_INLINE size_t write_dec(substr buf, T val, size_t num_digits) noexcept
 {
     return detail::write_num_digits<T, &write_dec<T>>(buf, val, num_digits);
 }
 
-/** same as c4::write_hex(), but pad with zeroes on the left
- * such that the resulting string is @p num_digits wide.
- * If the given number is requires more than num_digits, then the number prevails. */
+/** same as c4::write_hex(), but pad with zeroes on the left such that
+ * the resulting string is @p num_digits wide.  If the given number
+ * requires more than num_digits, then the number prevails. */
 template<class T>
 C4_ALWAYS_INLINE size_t write_hex(substr buf, T val, size_t num_digits) noexcept
 {
     return detail::write_num_digits<T, &write_hex<T>>(buf, val, num_digits);
 }
 
-/** same as c4::write_bin(), but pad with zeroes on the left
- * such that the resulting string is @p num_digits wide.
- * If the given number is requires more than num_digits, then the number prevails. */
+/** same as c4::write_bin(), but pad with zeroes on the left such that
+ * the resulting string is @p num_digits wide.  If the given number
+ * requires more than num_digits, then the number prevails. */
 template<class T>
 C4_ALWAYS_INLINE size_t write_bin(substr buf, T val, size_t num_digits) noexcept
 {
     return detail::write_num_digits<T, &write_bin<T>>(buf, val, num_digits);
 }
 
-/** same as c4::write_oct(), but pad with zeroes on the left
- * such that the resulting string is @p num_digits wide.
- * If the given number is requires more than num_digits, then the number prevails. */
+/** same as c4::write_oct(), but pad with zeroes on the left such that
+ * the resulting string is @p num_digits wide.  If the given number
+ * requires more than num_digits, then the number prevails. */
 template<class T>
 C4_ALWAYS_INLINE size_t write_oct(substr buf, T val, size_t num_digits) noexcept
 {
@@ -865,7 +878,7 @@ C4_ALWAYS_INLINE bool read_dec(csubstr s, I *C4_RESTRICT v) noexcept
     *v = 0;
     for(char c : s)
     {
-        if(C4_UNLIKELY(c < '0' || c > '9'))
+        if C4_UNLIKELY(c < '0' || c > '9')
             return false;
         *v = ((*v) * I(10)) + (I(c) - I('0'));
     }
@@ -958,7 +971,7 @@ C4_ALWAYS_INLINE bool read_oct(csubstr s, I *C4_RESTRICT v) noexcept
     *v = 0;
     for(char c : s)
     {
-        if(C4_UNLIKELY(c < '0' || c > '7'))
+        if C4_UNLIKELY(c < '0' || c > '7')
             return false;
         *v = ((*v) * I(8)) + (I(c) - I('0'));
     }
@@ -991,14 +1004,14 @@ inline size_t _itoa2bufwithdigits(substr buf, size_t pos, size_t num_digits, csu
     num_digits = num_digits > val.len ? num_digits - val.len : 0;
     C4_ASSERT(num_digits + val.len <= buf.len);
     for(size_t i = 0; i < num_digits; ++i)
-        _c4append('0');
+        c4append_('0')
     return detail::_itoa2buf(buf, pos, val);
 }
 template<class I>
 C4_NO_INLINE size_t _itoadec2buf(substr buf) noexcept
 {
     using digits_type = detail::charconv_digits<I>;
-    if(C4_UNLIKELY(buf.len < digits_type::maxdigits_dec))
+    if C4_UNLIKELY(buf.len < digits_type::maxdigits_dec)
         return digits_type::maxdigits_dec;
     buf.str[0] = '-';
     return detail::_itoa2buf(buf, 1, digits_type::min_value_dec());
@@ -1008,31 +1021,31 @@ C4_NO_INLINE size_t _itoa2buf(substr buf, I radix) noexcept
 {
     using digits_type = detail::charconv_digits<I>;
     size_t pos = 0;
-    if(C4_LIKELY(buf.len > 0))
+    if C4_LIKELY(buf.len > 0)
         buf.str[pos++] = '-';
     switch(radix) // NOLINT(hicpp-multiway-paths-covered)
     {
     case I(10):
-        if(C4_UNLIKELY(buf.len < digits_type::maxdigits_dec))
+        if C4_UNLIKELY(buf.len < digits_type::maxdigits_dec)
             return digits_type::maxdigits_dec;
         pos =_itoa2buf(buf, pos, digits_type::min_value_dec());
         break;
     case I(16):
-        if(C4_UNLIKELY(buf.len < digits_type::maxdigits_hex))
+        if C4_UNLIKELY(buf.len < digits_type::maxdigits_hex)
             return digits_type::maxdigits_hex;
         buf.str[pos++] = '0';
         buf.str[pos++] = 'x';
         pos = _itoa2buf(buf, pos, digits_type::min_value_hex());
         break;
     case I( 2):
-        if(C4_UNLIKELY(buf.len < digits_type::maxdigits_bin))
+        if C4_UNLIKELY(buf.len < digits_type::maxdigits_bin)
             return digits_type::maxdigits_bin;
         buf.str[pos++] = '0';
         buf.str[pos++] = 'b';
         pos = _itoa2buf(buf, pos, digits_type::min_value_bin());
         break;
     case I( 8):
-        if(C4_UNLIKELY(buf.len < digits_type::maxdigits_oct))
+        if C4_UNLIKELY(buf.len < digits_type::maxdigits_oct)
             return digits_type::maxdigits_oct;
         buf.str[pos++] = '0';
         buf.str[pos++] = 'o';
@@ -1047,21 +1060,21 @@ C4_NO_INLINE size_t _itoa2buf(substr buf, I radix, size_t num_digits) noexcept
     using digits_type = detail::charconv_digits<I>;
     size_t pos = 0;
     size_t needed_digits = 0;
-    if(C4_LIKELY(buf.len > 0))
+    if C4_LIKELY(buf.len > 0)
         buf.str[pos++] = '-';
     switch(radix) // NOLINT(hicpp-multiway-paths-covered)
     {
     case I(10):
         // add 1 to account for -
         needed_digits = num_digits+1 > digits_type::maxdigits_dec ? num_digits+1 : digits_type::maxdigits_dec;
-        if(C4_UNLIKELY(buf.len < needed_digits))
+        if C4_UNLIKELY(buf.len < needed_digits)
             return needed_digits;
         pos = _itoa2bufwithdigits(buf, pos, num_digits, digits_type::min_value_dec());
         break;
     case I(16):
         // add 3 to account for -0x
         needed_digits = num_digits+3 > digits_type::maxdigits_hex ? num_digits+3 : digits_type::maxdigits_hex;
-        if(C4_UNLIKELY(buf.len < needed_digits))
+        if C4_UNLIKELY(buf.len < needed_digits)
             return needed_digits;
         buf.str[pos++] = '0';
         buf.str[pos++] = 'x';
@@ -1070,7 +1083,7 @@ C4_NO_INLINE size_t _itoa2buf(substr buf, I radix, size_t num_digits) noexcept
     case I(2):
         // add 3 to account for -0b
         needed_digits = num_digits+3 > digits_type::maxdigits_bin ? num_digits+3 : digits_type::maxdigits_bin;
-        if(C4_UNLIKELY(buf.len < needed_digits))
+        if C4_UNLIKELY(buf.len < needed_digits)
             return needed_digits;
         C4_ASSERT(buf.len >= digits_type::maxdigits_bin);
         buf.str[pos++] = '0';
@@ -1080,7 +1093,7 @@ C4_NO_INLINE size_t _itoa2buf(substr buf, I radix, size_t num_digits) noexcept
     case I(8):
         // add 3 to account for -0o
         needed_digits = num_digits+3 > digits_type::maxdigits_oct ? num_digits+3 : digits_type::maxdigits_oct;
-        if(C4_UNLIKELY(buf.len < needed_digits))
+        if C4_UNLIKELY(buf.len < needed_digits)
             return needed_digits;
         C4_ASSERT(buf.len >= digits_type::maxdigits_oct);
         buf.str[pos++] = '0';
@@ -1114,11 +1127,11 @@ C4_ALWAYS_INLINE size_t itoa(substr buf, T v) noexcept
     }
     // when T is the min value (eg i8: -128), negating it
     // will overflow, so treat the min as a special case
-    if(C4_LIKELY(v != std::numeric_limits<T>::min()))
+    if C4_LIKELY(v != std::numeric_limits<T>::min())
     {
         v = (T)-v;
         unsigned digits = digits_dec(v);
-        if(C4_LIKELY(buf.len >= digits + 1u))
+        if C4_LIKELY(buf.len >= digits + 1u)
         {
             buf.str[0] = '-';
             write_dec_unchecked(buf.sub(1), v, digits);
@@ -1146,13 +1159,13 @@ C4_ALWAYS_INLINE size_t itoa(substr buf, T v, T radix) noexcept
     #endif
     // when T is the min value (eg i8: -128), negating it
     // will overflow, so treat the min as a special case
-    if(C4_LIKELY(v != std::numeric_limits<T>::min()))
+    if C4_LIKELY(v != std::numeric_limits<T>::min())
     {
         unsigned pos = 0;
         if(v < 0)
         {
             v = (T)-v;
-            if(C4_LIKELY(buf.len > 0))
+            if C4_LIKELY(buf.len > 0)
                 buf.str[pos] = '-';
             ++pos;
         }
@@ -1161,12 +1174,12 @@ C4_ALWAYS_INLINE size_t itoa(substr buf, T v, T radix) noexcept
         {
         case T(10):
             digits = digits_dec(v);
-            if(C4_LIKELY(buf.len >= pos + digits))
+            if C4_LIKELY(buf.len >= pos + digits)
                 write_dec_unchecked(buf.sub(pos), v, digits);
             break;
         case T(16):
             digits = digits_hex(v);
-            if(C4_LIKELY(buf.len >= pos + 2u + digits))
+            if C4_LIKELY(buf.len >= pos + 2u + digits)
             {
                 buf.str[pos + 0] = '0';
                 buf.str[pos + 1] = 'x';
@@ -1176,7 +1189,7 @@ C4_ALWAYS_INLINE size_t itoa(substr buf, T v, T radix) noexcept
             break;
         case T(2):
             digits = digits_bin(v);
-            if(C4_LIKELY(buf.len >= pos + 2u + digits))
+            if C4_LIKELY(buf.len >= pos + 2u + digits)
             {
                 buf.str[pos + 0] = '0';
                 buf.str[pos + 1] = 'b';
@@ -1186,7 +1199,7 @@ C4_ALWAYS_INLINE size_t itoa(substr buf, T v, T radix) noexcept
             break;
         case T(8):
             digits = digits_oct(v);
-            if(C4_LIKELY(buf.len >= pos + 2u + digits))
+            if C4_LIKELY(buf.len >= pos + 2u + digits)
             {
                 buf.str[pos + 0] = '0';
                 buf.str[pos + 1] = 'o';
@@ -1223,13 +1236,13 @@ C4_ALWAYS_INLINE size_t itoa(substr buf, T v, T radix, size_t num_digits) noexce
     #endif
     // when T is the min value (eg i8: -128), negating it
     // will overflow, so treat the min as a special case
-    if(C4_LIKELY(v != std::numeric_limits<T>::min()))
+    if C4_LIKELY(v != std::numeric_limits<T>::min())
     {
         unsigned pos = 0;
         if(v < 0)
         {
             v = (T)-v;
-            if(C4_LIKELY(buf.len > 0))
+            if C4_LIKELY(buf.len > 0)
                 buf.str[pos] = '-';
             ++pos;
         }
@@ -1239,13 +1252,13 @@ C4_ALWAYS_INLINE size_t itoa(substr buf, T v, T radix, size_t num_digits) noexce
         case T(10):
             total_digits = digits_dec(v);
             total_digits = pos + (unsigned)(num_digits > total_digits ? num_digits : total_digits);
-            if(C4_LIKELY(buf.len >= total_digits))
+            if C4_LIKELY(buf.len >= total_digits)
                 write_dec(buf.sub(pos), v, num_digits);
             break;
         case T(16):
             total_digits = digits_hex(v);
             total_digits = pos + 2u + (unsigned)(num_digits > total_digits ? num_digits : total_digits);
-            if(C4_LIKELY(buf.len >= total_digits))
+            if C4_LIKELY(buf.len >= total_digits)
             {
                 buf.str[pos + 0] = '0';
                 buf.str[pos + 1] = 'x';
@@ -1255,7 +1268,7 @@ C4_ALWAYS_INLINE size_t itoa(substr buf, T v, T radix, size_t num_digits) noexce
         case T(2):
             total_digits = digits_bin(v);
             total_digits = pos + 2u + (unsigned)(num_digits > total_digits ? num_digits : total_digits);
-            if(C4_LIKELY(buf.len >= total_digits))
+            if C4_LIKELY(buf.len >= total_digits)
             {
                 buf.str[pos + 0] = '0';
                 buf.str[pos + 1] = 'b';
@@ -1265,7 +1278,7 @@ C4_ALWAYS_INLINE size_t itoa(substr buf, T v, T radix, size_t num_digits) noexce
         case T(8):
             total_digits = digits_oct(v);
             total_digits = pos + 2u + (unsigned)(num_digits > total_digits ? num_digits : total_digits);
-            if(C4_LIKELY(buf.len >= total_digits))
+            if C4_LIKELY(buf.len >= total_digits)
             {
                 buf.str[pos + 0] = '0';
                 buf.str[pos + 1] = 'o';
@@ -1323,12 +1336,12 @@ C4_ALWAYS_INLINE size_t utoa(substr buf, T v, T radix) noexcept
     {
     case T(10):
         digits = digits_dec(v);
-        if(C4_LIKELY(buf.len >= digits))
+        if C4_LIKELY(buf.len >= digits)
             write_dec_unchecked(buf, v, digits);
         break;
     case T(16):
         digits = digits_hex(v);
-        if(C4_LIKELY(buf.len >= digits+2u))
+        if C4_LIKELY(buf.len >= digits+2u)
         {
             buf.str[0] = '0';
             buf.str[1] = 'x';
@@ -1338,7 +1351,7 @@ C4_ALWAYS_INLINE size_t utoa(substr buf, T v, T radix) noexcept
         break;
     case T(2):
         digits = digits_bin(v);
-        if(C4_LIKELY(buf.len >= digits+2u))
+        if C4_LIKELY(buf.len >= digits+2u)
         {
             buf.str[0] = '0';
             buf.str[1] = 'b';
@@ -1348,7 +1361,7 @@ C4_ALWAYS_INLINE size_t utoa(substr buf, T v, T radix) noexcept
         break;
     case T(8):
         digits = digits_oct(v);
-        if(C4_LIKELY(buf.len >= digits+2u))
+        if C4_LIKELY(buf.len >= digits+2u)
         {
             buf.str[0] = '0';
             buf.str[1] = 'o';
@@ -1379,13 +1392,13 @@ C4_ALWAYS_INLINE size_t utoa(substr buf, T v, T radix, size_t num_digits) noexce
     case T(10):
         total_digits = digits_dec(v);
         total_digits = (unsigned)(num_digits > total_digits ? num_digits : total_digits);
-        if(C4_LIKELY(buf.len >= total_digits))
+        if C4_LIKELY(buf.len >= total_digits)
             write_dec(buf, v, num_digits);
         break;
     case T(16):
         total_digits = digits_hex(v);
         total_digits = 2u + (unsigned)(num_digits > total_digits ? num_digits : total_digits);
-        if(C4_LIKELY(buf.len >= total_digits))
+        if C4_LIKELY(buf.len >= total_digits)
         {
             buf.str[0] = '0';
             buf.str[1] = 'x';
@@ -1395,7 +1408,7 @@ C4_ALWAYS_INLINE size_t utoa(substr buf, T v, T radix, size_t num_digits) noexce
     case T(2):
         total_digits = digits_bin(v);
         total_digits = 2u + (unsigned)(num_digits > total_digits ? num_digits : total_digits);
-        if(C4_LIKELY(buf.len >= total_digits))
+        if C4_LIKELY(buf.len >= total_digits)
         {
             buf.str[0] = '0';
             buf.str[1] = 'b';
@@ -1405,7 +1418,7 @@ C4_ALWAYS_INLINE size_t utoa(substr buf, T v, T radix, size_t num_digits) noexce
     case T(8):
         total_digits = digits_oct(v);
         total_digits = 2u + (unsigned)(num_digits > total_digits ? num_digits : total_digits);
-        if(C4_LIKELY(buf.len >= total_digits))
+        if C4_LIKELY(buf.len >= total_digits)
         {
             buf.str[0] = '0';
             buf.str[1] = 'o';
@@ -1455,16 +1468,17 @@ C4_ALWAYS_INLINE bool atoi(csubstr str, T * C4_RESTRICT v) noexcept
     C4_STATIC_ASSERT(std::is_integral<T>::value);
     C4_STATIC_ASSERT(std::is_signed<T>::value);
 
-    if(C4_UNLIKELY(str.len == 0))
+    if C4_UNLIKELY(str.len == 0)
         return false;
-
-    C4_ASSERT(str.str[0] != '+');
+    // no need for the assertion, but we leave it here to document
+    // the expectation:
+    //C4_ASSERT(str.str[0] != '+');
 
     T sign = 1;
     size_t start = 0;
     if(str.str[0] == '-')
     {
-        if(C4_UNLIKELY(str.len == ++start))
+        if C4_UNLIKELY(str.len == ++start)
             return false;
         sign = -1;
     }
@@ -1491,7 +1505,7 @@ C4_ALWAYS_INLINE bool atoi(csubstr str, T * C4_RESTRICT v) noexcept
     {
         parsed_ok = read_dec(str.sub(start), v);
     }
-    if(C4_LIKELY(parsed_ok))
+    if C4_LIKELY(parsed_ok)
         *v *= sign;
     return parsed_ok;
 }
@@ -1507,9 +1521,7 @@ template<class T>
 C4_ALWAYS_INLINE size_t atoi_first(csubstr str, T * C4_RESTRICT v)
 {
     csubstr trimmed = str.first_int_span();
-    if(trimmed.len == 0)
-        return csubstr::npos;
-    if(atoi(trimmed, v))
+    if(trimmed.len && atoi(trimmed, v))
         return static_cast<size_t>(trimmed.end() - str.begin());
     return csubstr::npos;
 }
@@ -1547,7 +1559,7 @@ bool atou(csubstr str, T * C4_RESTRICT v) noexcept
 {
     C4_STATIC_ASSERT(std::is_integral<T>::value);
 
-    if(C4_UNLIKELY(str.len == 0 || str.front() == '-'))
+    if C4_UNLIKELY(str.len == 0 || str.front() == '-')
         return false;
 
     bool parsed_ok = true;
@@ -1588,9 +1600,7 @@ template<class T>
 C4_ALWAYS_INLINE size_t atou_first(csubstr str, T *v)
 {
     csubstr trimmed = str.first_uint_span();
-    if(trimmed.len == 0)
-        return csubstr::npos;
-    if(atou(trimmed, v))
+    if(trimmed.len && atou(trimmed, v))
         return static_cast<size_t>(trimmed.end() - str.begin());
     return csubstr::npos;
 }
@@ -1619,9 +1629,9 @@ inline bool check_overflow(csubstr str, csubstr limit) noexcept
         return str.len > limit.len;
     for(size_t i = 0; i < limit.len; ++i)
     {
-        if(str[i] < limit[i])
+        if(str.str[i] < limit.str[i])
             return false;
-        else if(str[i] > limit[i])
+        else if(str.str[i] > limit.str[i])
             return true;
     }
     return false;
@@ -1646,7 +1656,7 @@ auto overflows(csubstr str) noexcept
 {
     C4_STATIC_ASSERT(std::is_integral<T>::value);
 
-    if(C4_UNLIKELY(str.len == 0))
+    if C4_UNLIKELY(str.len == 0)
     {
         return false;
     }
@@ -1689,7 +1699,7 @@ auto overflows(csubstr str) noexcept
             }
         }
     }
-    else if(C4_UNLIKELY(str[0] == '-'))
+    else if C4_UNLIKELY(str.str[0] == '-')
     {
         return true;
     }
@@ -1712,7 +1722,7 @@ auto overflows(csubstr str) noexcept
     -> typename std::enable_if<std::is_signed<T>::value, bool>::type
 {
     C4_STATIC_ASSERT(std::is_integral<T>::value);
-    if(C4_UNLIKELY(str.len == 0))
+    if C4_UNLIKELY(str.len == 0)
         return false;
     if(str.str[0] == '-')
     {
@@ -1773,7 +1783,7 @@ auto overflows(csubstr str) noexcept
                 if (fno == csubstr::npos)
                     return false;
                 const size_t len = str.len - fno;
-                return !((len < sizeof (T) * 2) || (len == sizeof(T) * 2 && str[fno] <= '7'));
+                return !((len < sizeof (T) * 2) || (len == sizeof(T) * 2 && str.str[fno] <= '7'));
             }
             case 'b':
             case 'B':
@@ -1963,11 +1973,13 @@ C4_ALWAYS_INLINE size_t rtoa(substr buf, T v, int precision=-1, RealFormat_e for
 template<class T>
 C4_ALWAYS_INLINE bool scan_rhex(csubstr s, T *C4_RESTRICT val) noexcept
 {
-    C4_ASSERT(s.len > 0);
-    C4_ASSERT(s.str[0] != '-');
-    C4_ASSERT(s.str[0] != '+');
-    C4_ASSERT(!s.begins_with("0x"));
-    C4_ASSERT(!s.begins_with("0X"));
+    // no need for these asserts, but we leave them here to show
+    // the expectation:
+    //C4_ASSERT(s.len > 0);
+    //C4_ASSERT(s.str[0] != '-');
+    //C4_ASSERT(s.str[0] != '+');
+    //C4_ASSERT(!s.begins_with("0x"));
+    //C4_ASSERT(!s.begins_with("0X"));
     size_t pos = 0;
     // integer part
     for( ; pos < s.len; ++pos)
@@ -2019,14 +2031,14 @@ C4_ALWAYS_INLINE bool scan_rhex(csubstr s, T *C4_RESTRICT val) noexcept
     }
     return true;
 power:
-    if(C4_LIKELY(pos < s.len))
+    if C4_LIKELY(pos < s.len)
     {
         if(s.str[pos] == '+') // atoi() cannot handle a leading '+'
             ++pos;
-        if(C4_LIKELY(pos < s.len))
+        if C4_LIKELY(pos < s.len)
         {
             int16_t powval = {};
-            if(C4_LIKELY(atoi(s.sub(pos), &powval)))
+            if C4_LIKELY(atoi(s.sub(pos), &powval))
             {
                 *val *= ipow<T, int16_t, 16>(powval);
                 return true;
@@ -2041,7 +2053,6 @@ power:
 /** @endcond */
 
 
-#undef _c4appendhex
 #undef _c4append
 
 
@@ -2115,7 +2126,7 @@ C4_ALWAYS_INLINE bool atof(csubstr str, float * C4_RESTRICT v) noexcept
     // fastfloat cannot parse hexadecimal floats
     bool isneg = (str.str[0] == '-');
     csubstr rem = str.sub(isneg || str.str[0] == '+');
-    if(!(rem.len >= 2 && (rem.str[0] == '0' && (rem.str[1] == 'x' || rem.str[1] == 'X'))))
+    if( ! (rem.len >= 2 && (rem.str[0] == '0' && (rem.str[1] == 'x' || rem.str[1] == 'X'))))
     {
         fast_float::from_chars_result result;
         result = fast_float::from_chars(str.str, str.str + str.len, *v);
@@ -2176,7 +2187,7 @@ C4_ALWAYS_INLINE bool atod(csubstr str, double * C4_RESTRICT v) noexcept
     // fastfloat cannot parse hexadecimal floats
     bool isneg = (str.str[0] == '-');
     csubstr rem = str.sub(isneg || str.str[0] == '+');
-    if(!(rem.len >= 2 && (rem.str[0] == '0' && (rem.str[1] == 'x' || rem.str[1] == 'X'))))
+    if( ! (rem.len >= 2 && (rem.str[0] == '0' && (rem.str[1] == 'x' || rem.str[1] == 'X'))))
     {
         fast_float::from_chars_result result;
         #ifndef CLANG_TIDY   // suppress a false-positive error (cannot be done with NOLINT: https://stackoverflow.com/questions/62838193/ )
@@ -2231,8 +2242,8 @@ inline size_t atod_first(csubstr str, double * C4_RESTRICT v) noexcept
 /** @cond dev */
 // on some platforms, (unsigned) int and (unsigned) long
 // are not any of the fixed length types above
-#define _C4_IF_NOT_FIXED_LENGTH_I(T, ty) typename std::enable_if<std::  is_signed<T>::value && !is_fixed_length<T>::value_i, ty>
-#define _C4_IF_NOT_FIXED_LENGTH_U(T, ty) typename std::enable_if<std::is_unsigned<T>::value && !is_fixed_length<T>::value_u, ty>
+#define C4_IF_NOT_FIXED_LENGTH_I_(T, ty) typename std::enable_if<std::  is_signed<T>::value && !is_fixed_length<T>::value_i, ty>
+#define C4_IF_NOT_FIXED_LENGTH_U_(T, ty) typename std::enable_if<std::is_unsigned<T>::value && !is_fixed_length<T>::value_u, ty>
 /** @endcond*/
 
 
@@ -2274,8 +2285,8 @@ C4_ALWAYS_INLINE size_t xtoa(substr s,  int64_t v,  int64_t radix, size_t num_di
 C4_ALWAYS_INLINE size_t xtoa(substr s,  float v, int precision, RealFormat_e formatting=FTOA_FLEX) noexcept { return ftoa(s, v, precision, formatting); }
 C4_ALWAYS_INLINE size_t xtoa(substr s, double v, int precision, RealFormat_e formatting=FTOA_FLEX) noexcept { return dtoa(s, v, precision, formatting); }
 
-template <class T> C4_ALWAYS_INLINE auto xtoa(substr buf, T v) noexcept -> _C4_IF_NOT_FIXED_LENGTH_I(T, size_t)::type { return itoa(buf, v); }
-template <class T> C4_ALWAYS_INLINE auto xtoa(substr buf, T v) noexcept -> _C4_IF_NOT_FIXED_LENGTH_U(T, size_t)::type { return write_dec(buf, v); }
+template <class T> C4_ALWAYS_INLINE auto xtoa(substr buf, T v) noexcept -> C4_IF_NOT_FIXED_LENGTH_I_(T, size_t)::type { return itoa(buf, v); }
+template <class T> C4_ALWAYS_INLINE auto xtoa(substr buf, T v) noexcept -> C4_IF_NOT_FIXED_LENGTH_U_(T, size_t)::type { return write_dec(buf, v); }
 template <class T>
 C4_ALWAYS_INLINE size_t xtoa(substr s, T *v) noexcept { return itoa(s, (intptr_t)v, (intptr_t)16); }
 
@@ -2299,8 +2310,8 @@ C4_ALWAYS_INLINE bool atox(csubstr s,  int64_t *C4_RESTRICT v) noexcept { return
 C4_ALWAYS_INLINE bool atox(csubstr s,    float *C4_RESTRICT v) noexcept { return atof(s, v); }
 C4_ALWAYS_INLINE bool atox(csubstr s,   double *C4_RESTRICT v) noexcept { return atod(s, v); }
 
-template <class T> C4_ALWAYS_INLINE auto atox(csubstr buf, T *C4_RESTRICT v) noexcept -> _C4_IF_NOT_FIXED_LENGTH_I(T, bool)::type { return atoi(buf, v); }
-template <class T> C4_ALWAYS_INLINE auto atox(csubstr buf, T *C4_RESTRICT v) noexcept -> _C4_IF_NOT_FIXED_LENGTH_U(T, bool)::type { return atou(buf, v); }
+template <class T> C4_ALWAYS_INLINE auto atox(csubstr buf, T *C4_RESTRICT v) noexcept -> C4_IF_NOT_FIXED_LENGTH_I_(T, bool)::type { return atoi(buf, v); }
+template <class T> C4_ALWAYS_INLINE auto atox(csubstr buf, T *C4_RESTRICT v) noexcept -> C4_IF_NOT_FIXED_LENGTH_U_(T, bool)::type { return atou(buf, v); }
 template <class T>
 C4_ALWAYS_INLINE bool atox(csubstr s, T **v) noexcept { intptr_t tmp; bool ret = atox(s, &tmp); if(ret) { *v = (T*)tmp; } return ret; }
 
@@ -2339,10 +2350,16 @@ C4_ALWAYS_INLINE size_t to_chars(substr buf,  int64_t v) noexcept { return itoa(
 C4_ALWAYS_INLINE size_t to_chars(substr buf,    float v) noexcept { return ftoa(buf, v); }
 C4_ALWAYS_INLINE size_t to_chars(substr buf,   double v) noexcept { return dtoa(buf, v); }
 
-template <class T> C4_ALWAYS_INLINE auto to_chars(substr buf, T v) noexcept -> _C4_IF_NOT_FIXED_LENGTH_I(T, size_t)::type { return itoa(buf, v); }
-template <class T> C4_ALWAYS_INLINE auto to_chars(substr buf, T v) noexcept -> _C4_IF_NOT_FIXED_LENGTH_U(T, size_t)::type { return write_dec(buf, v); }
+template <class T> C4_ALWAYS_INLINE auto to_chars(substr buf, T v) noexcept -> C4_IF_NOT_FIXED_LENGTH_I_(T, size_t)::type { return itoa(buf, v); }
+template <class T> C4_ALWAYS_INLINE auto to_chars(substr buf, T v) noexcept -> C4_IF_NOT_FIXED_LENGTH_U_(T, size_t)::type { return write_dec(buf, v); }
 template <class T>
-C4_ALWAYS_INLINE size_t to_chars(substr s, T *v) noexcept { return itoa(s, (intptr_t)v, (intptr_t)16); }
+C4_ALWAYS_INLINE auto to_chars(substr s, T *v) noexcept
+    -> typename std::enable_if<!std::is_same<T, char>::value &&
+                               !std::is_same<T, const char>::value,
+                               size_t>::type
+{
+    return itoa(s, (intptr_t)v, (intptr_t)16);
+}
 
 /** @} */
 
@@ -2374,8 +2391,8 @@ C4_ALWAYS_INLINE bool from_chars(csubstr buf,  int64_t *C4_RESTRICT v) noexcept 
 C4_ALWAYS_INLINE bool from_chars(csubstr buf,    float *C4_RESTRICT v) noexcept { return atof(buf, v); }
 C4_ALWAYS_INLINE bool from_chars(csubstr buf,   double *C4_RESTRICT v) noexcept { return atod(buf, v); }
 
-template <class T> C4_ALWAYS_INLINE auto from_chars(csubstr buf, T *C4_RESTRICT v) noexcept -> _C4_IF_NOT_FIXED_LENGTH_I(T, bool)::type { return atoi(buf, v); }
-template <class T> C4_ALWAYS_INLINE auto from_chars(csubstr buf, T *C4_RESTRICT v) noexcept -> _C4_IF_NOT_FIXED_LENGTH_U(T, bool)::type { return atou(buf, v); }
+template <class T> C4_ALWAYS_INLINE auto from_chars(csubstr buf, T *C4_RESTRICT v) noexcept -> C4_IF_NOT_FIXED_LENGTH_I_(T, bool)::type { return atoi(buf, v); }
+template <class T> C4_ALWAYS_INLINE auto from_chars(csubstr buf, T *C4_RESTRICT v) noexcept -> C4_IF_NOT_FIXED_LENGTH_U_(T, bool)::type { return atou(buf, v); }
 template <class T>
 C4_ALWAYS_INLINE bool from_chars(csubstr buf, T **v) noexcept { intptr_t tmp; bool ret = from_chars(buf, &tmp); if(ret) { *v = (T*)tmp; } return ret; }
 
@@ -2402,8 +2419,8 @@ C4_ALWAYS_INLINE size_t from_chars_first(csubstr buf,  int64_t *C4_RESTRICT v) n
 C4_ALWAYS_INLINE size_t from_chars_first(csubstr buf,    float *C4_RESTRICT v) noexcept { return atof_first(buf, v); }
 C4_ALWAYS_INLINE size_t from_chars_first(csubstr buf,   double *C4_RESTRICT v) noexcept { return atod_first(buf, v); }
 
-template <class T> C4_ALWAYS_INLINE auto from_chars_first(csubstr buf, T *C4_RESTRICT v) noexcept -> _C4_IF_NOT_FIXED_LENGTH_I(T, size_t)::type { return atoi_first(buf, v); }
-template <class T> C4_ALWAYS_INLINE auto from_chars_first(csubstr buf, T *C4_RESTRICT v) noexcept -> _C4_IF_NOT_FIXED_LENGTH_U(T, size_t)::type { return atou_first(buf, v); }
+template <class T> C4_ALWAYS_INLINE auto from_chars_first(csubstr buf, T *C4_RESTRICT v) noexcept -> C4_IF_NOT_FIXED_LENGTH_I_(T, size_t)::type { return atoi_first(buf, v); }
+template <class T> C4_ALWAYS_INLINE auto from_chars_first(csubstr buf, T *C4_RESTRICT v) noexcept -> C4_IF_NOT_FIXED_LENGTH_U_(T, size_t)::type { return atou_first(buf, v); }
 template <class T>
 C4_ALWAYS_INLINE size_t from_chars_first(csubstr buf, T **v) noexcept { intptr_t tmp; bool ret = from_chars_first(buf, &tmp); if(ret) { *v = (T*)tmp; } return ret; }
 
@@ -2411,8 +2428,8 @@ C4_ALWAYS_INLINE size_t from_chars_first(csubstr buf, T **v) noexcept { intptr_t
 
 /** @} */
 
-#undef _C4_IF_NOT_FIXED_LENGTH_I
-#undef _C4_IF_NOT_FIXED_LENGTH_U
+#undef C4_IF_NOT_FIXED_LENGTH_I_
+#undef C4_IF_NOT_FIXED_LENGTH_U_
 
 
 //-----------------------------------------------------------------------------
@@ -2448,42 +2465,41 @@ C4_ALWAYS_INLINE size_t to_chars(substr buf, bool v) noexcept
 /** @ingroup doc_from_chars */
 inline bool from_chars(csubstr buf, bool * C4_RESTRICT v) noexcept
 {
-    if(buf == '0')
+    if(buf.len == 1)
     {
-        *v = false; return true;
+        if(buf.str[0] == '0')
+        {
+            *v = false; return true;
+        }
+        else if(buf.str[0] == '1')
+        {
+            *v = true; return true;
+        }
     }
-    else if(buf == '1')
+    else if(buf.len == 4)
     {
-        *v = true; return true;
+        if(((buf.str[0] == 't') && (0 == memcmp(buf.str + 1, "rue", 3)))
+           ||
+           ((buf.str[0] == 'T') && (0 == memcmp(buf.str + 1, "rue", 3) ||
+                                    0 == memcmp(buf.str + 1, "RUE", 3))))
+        {
+            *v = true; return true;
+        }
     }
-    else if(buf == "false")
+    else if(buf.len == 5)
     {
-        *v = false; return true;
-    }
-    else if(buf == "true")
-    {
-        *v = true; return true;
-    }
-    else if(buf == "False")
-    {
-        *v = false; return true;
-    }
-    else if(buf == "True")
-    {
-        *v = true; return true;
-    }
-    else if(buf == "FALSE")
-    {
-        *v = false; return true;
-    }
-    else if(buf == "TRUE")
-    {
-        *v = true; return true;
+        if(((buf.str[0] == 'f') && (0 == memcmp(buf.str + 1, "alse", 4)))
+           ||
+           ((buf.str[0] == 'F') && (0 == memcmp(buf.str + 1, "alse", 4) ||
+                                    0 == memcmp(buf.str + 1, "ALSE", 4))))
+        {
+            *v = false; return true;
+        }
     }
     // fallback to c-style int bools
     int val = 0;
     bool ret = from_chars(buf, &val);
-    if(C4_LIKELY(ret))
+    if C4_LIKELY(ret)
     {
         *v = (val != 0);
     }
@@ -2565,7 +2581,7 @@ inline bool from_chars(csubstr buf, csubstr *C4_RESTRICT v) noexcept
 }
 
 /** @ingroup doc_from_chars_first */
-inline size_t from_chars_first(substr buf, csubstr * C4_RESTRICT v) noexcept
+inline size_t from_chars_first(csubstr buf, csubstr * C4_RESTRICT v) noexcept
 {
     csubstr trimmed = buf.first_non_empty_span();
     if(trimmed.len == 0)
@@ -2583,7 +2599,7 @@ inline size_t to_chars(substr buf, substr v) noexcept
 {
     C4_ASSERT(!buf.overlaps(v));
     size_t len = buf.len < v.len ? buf.len : v.len;
-    // calling memcpy with null strings is undefined behavior
+    // calling memcpy zero len is undefined behavior
     // and will wreak havoc in calling code's branches.
     // see https://github.com/biojppm/rapidyaml/pull/264#issuecomment-1262133637
     if(len)
@@ -2602,7 +2618,7 @@ inline bool from_chars(csubstr buf, substr * C4_RESTRICT v) noexcept
     // is the destination buffer wide enough?
     if(v->len >= buf.len)
     {
-        // calling memcpy with null strings is undefined behavior
+        // calling memcpy with zero len is undefined behavior
         // and will wreak havoc in calling code's branches.
         // see https://github.com/biojppm/rapidyaml/pull/264#issuecomment-1262133637
         if(buf.len)
@@ -2622,10 +2638,10 @@ inline size_t from_chars_first(csubstr buf, substr * C4_RESTRICT v) noexcept
 {
     csubstr trimmed = buf.first_non_empty_span();
     C4_ASSERT(!trimmed.overlaps(*v));
-    if(C4_UNLIKELY(trimmed.len == 0))
+    if C4_UNLIKELY(trimmed.len == 0)
         return csubstr::npos;
     size_t len = trimmed.len > v->len ? v->len : trimmed.len;
-    // calling memcpy with null strings is undefined behavior
+    // calling memcpy with zero len is undefined behavior
     // and will wreak havoc in calling code's branches.
     // see https://github.com/biojppm/rapidyaml/pull/264#issuecomment-1262133637
     if(len)
@@ -2634,7 +2650,7 @@ inline size_t from_chars_first(csubstr buf, substr * C4_RESTRICT v) noexcept
         C4_ASSERT(v->str != nullptr);
         memcpy(v->str, trimmed.str, len);
     }
-    if(C4_UNLIKELY(trimmed.len > v->len))
+    if C4_UNLIKELY(trimmed.len > v->len)
         return csubstr::npos;
     return static_cast<size_t>(trimmed.end() - buf.begin());
 }
@@ -2642,19 +2658,41 @@ inline size_t from_chars_first(csubstr buf, substr * C4_RESTRICT v) noexcept
 
 //-----------------------------------------------------------------------------
 
-/** @ingroup doc_to_chars */
+/** @ingroup doc_to_chars
+ * (1) overload for `char(&)[N]` and `const char(&)[N]` */
 template<size_t N>
-inline size_t to_chars(substr buf, const char (& C4_RESTRICT v)[N]) noexcept
+size_t to_chars(substr buf, const char (& C4_RESTRICT v)[N]) noexcept
 {
-    csubstr sp(v);
-    return to_chars(buf, sp);
+    return to_chars(buf, csubstr{v, N-1});
 }
 
-/** @ingroup doc_to_chars */
-inline size_t to_chars(substr buf, const char * C4_RESTRICT v) noexcept
+/** @ingroup doc_to_chars
+ * (2) overload for `char*` and `const char*`. Must be zero-terminated!
+ * @warning will call strlen()
+ * @note this overload uses SFINAE to prevent it from overriding the array overload
+ * @see For a more detailed explanation on why the plain pointer overloads cannot
+ * coexist with the array overloads, see http://cplusplus.bordoon.com/specializeForCharacterArrays.html */
+template<class CharPtr>
+auto to_chars(substr buf, CharPtr v) noexcept
+    -> typename std::enable_if<std::is_same<CharPtr, char*>::value
+                               ||
+                               std::is_same<CharPtr, const char*>::value, size_t>::type
 {
-    return to_chars(buf, to_csubstr(v));
+    return v ? to_chars(buf, csubstr{v, strlen(v)}) : 0;
 }
+
+
+//-----------------------------------------------------------------------------
+// nullptr implementation
+
+/** @ingroup doc_to_chars */
+C4_ALWAYS_INLINE size_t to_chars(substr, std::nullptr_t) noexcept
+{
+    return 0;
+}
+
+// from_chars() and from_chars_sub() must not exist for nullptr
+
 
 /** @} */
 
@@ -2670,4 +2708,4 @@ inline size_t to_chars(substr buf, const char * C4_RESTRICT v) noexcept
 #   pragma GCC diagnostic pop
 #endif
 
-#endif /* _C4_CHARCONV_HPP_ */
+#endif /* C4_CHARCONV_HPP_ */

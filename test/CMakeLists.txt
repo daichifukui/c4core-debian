@@ -43,6 +43,7 @@ c4core_test(error            test_error.cpp)
 c4core_test(error_exception  test_error_exception.cpp)
 c4core_test(blob             test_blob.cpp)
 c4core_test(memory_util      test_memory_util.cpp)
+c4core_test(alloc            test_alloc.cpp)
 c4core_test(memory_resource  test_memory_resource.cpp)
 c4core_test(allocator        test_allocator.cpp)
 c4core_test(ctor_dtor        test_ctor_dtor.cpp)
@@ -57,3 +58,33 @@ c4core_test(format           test_format.cpp)
 c4core_test(dump             test_dump.cpp)
 c4core_test(base64           test_base64.cpp)
 c4core_test(std              test_std.cpp)
+if(MSVC) # MSVC bigobj
+    target_compile_options(c4core-test-charconv PRIVATE /bigobj)
+endif()
+
+
+#----------------------------------------------------------
+
+function(c4core_test_failbuild subject name code)
+    set(target c4core-test-${subject}-failbuild-${name})
+    set(test ${target})
+    set(srcdir "${CMAKE_CURRENT_BINARY_DIR}/failbuild")
+    set(filename "${srcdir}/${subject}-${name}.cpp")
+    if(NOT (EXISTS "${srcdir}"))
+        file(MAKE_DIRECTORY "${srcdir}")
+    endif()
+    file(WRITE "${filename}" "${code}")
+    c4_add_executable(${target}
+        SOURCES ${filename}
+        LIBS c4core
+        FOLDER test)
+    set_target_properties(${target} PROPERTIES
+        EXCLUDE_FROM_ALL TRUE
+        EXCLUDE_FROM_DEFAULT_BUILD TRUE)
+    add_test(NAME ${test}
+        COMMAND ${CMAKE_COMMAND} --build . --target ${target} --config $<CONFIGURATION>
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+    set_tests_properties(${test} PROPERTIES WILL_FAIL TRUE)
+endfunction()
+
+include(test_substr.cmake)

@@ -20,8 +20,10 @@ def amalgamate_fastfloat():
 
 def amalgamate_c4core(filename: str,
                       with_stl: bool=True,
-                      with_fastfloat: bool=True):
-    if with_fastfloat:
+                      with_fastfloat: bool=True,
+                      with_fastfloat_sys: bool=False
+                      ):
+    if with_fastfloat and not with_fastfloat_sys:
         amalgamate_fastfloat()
     repo = "https://github.com/biojppm/c4core"
     defmacro = "C4CORE_SINGLE_HDR_DEFINE_NOW"
@@ -77,6 +79,7 @@ INSTRUCTIONS:
         am.hdrfile("src/c4/ext/debugbreak/debugbreak.h", "c4/ext/debugbreak/debugbreak.h", "DEBUG_BREAK_H"),
         "src/c4/error.hpp",
         "src/c4/memory_util.hpp",
+        "src/c4/alloc.hpp",
         "src/c4/memory_resource.hpp",
         "src/c4/ctor_dtor.hpp",
         "src/c4/allocator.hpp",
@@ -86,12 +89,13 @@ INSTRUCTIONS:
         "src/c4/blob.hpp",
         "src/c4/substr_fwd.hpp",
         "src/c4/substr.hpp",
-        am.onlyif(with_fastfloat, am.injfile("src/c4/ext/fast_float_all.h", "c4/ext/fast_float_all.h")),
+        am.onlyif(with_fastfloat and not with_fastfloat_sys, am.injfile("src/c4/ext/fast_float_all.h", "c4/ext/fast_float_all.h")),
         am.onlyif(with_fastfloat, "src/c4/ext/fast_float.hpp"),
-        "src/c4/std/vector_fwd.hpp",
-        "src/c4/std/span_fwd.hpp",
-        "src/c4/std/string_fwd.hpp",
-        "src/c4/std/std_fwd.hpp",
+        am.onlyif(with_stl, "src/c4/std/vector_fwd.hpp"),
+        am.onlyif(with_stl, "src/c4/std/span_fwd.hpp"),
+        am.onlyif(with_stl, "src/c4/std/string_fwd.hpp"),
+        am.onlyif(with_stl, "src/c4/std/string_view_fwd.hpp"),
+        am.onlyif(with_stl, "src/c4/std/std_fwd.hpp"),
         am.injcode(required_charconv_include),
         "src/c4/charconv.hpp",
         "src/c4/utf.hpp",
@@ -102,12 +106,15 @@ INSTRUCTIONS:
         "src/c4/span.hpp",
         "src/c4/type_name.hpp",
         "src/c4/base64.hpp",
+        "src/c4/format_base64.hpp",
         am.onlyif(with_stl, am.ignfile("src/c4/std/std.hpp")), # this is an umbrella include
         am.onlyif(with_stl, "src/c4/std/span.hpp"),
         am.onlyif(with_stl, "src/c4/std/string.hpp"),
         am.onlyif(with_stl, "src/c4/std/string_view.hpp"),
+        am.onlyif(with_stl, "src/c4/std/span.hpp"),
         am.onlyif(with_stl, "src/c4/std/vector.hpp"),
         am.onlyif(with_stl, "src/c4/std/tuple.hpp"),
+        am.onlyif(with_stl, "src/c4/std/std.hpp"), # umbrella include
         "src/c4/ext/rng/rng.hpp",
         "src/c4/ext/sg14/inplace_function.h",
         am.ignfile("src/c4/common.hpp"),
@@ -120,6 +127,7 @@ INSTRUCTIONS:
         "src/c4/format.cpp",
         "src/c4/memory_util.cpp",
         "src/c4/char_traits.cpp",
+        "src/c4/alloc.cpp",
         "src/c4/memory_resource.cpp",
         "src/c4/utf.cpp",
         "src/c4/base64.cpp",
@@ -138,18 +146,26 @@ INSTRUCTIONS:
                          ],
                          definition_macro=defmacro,
                          repo=repo,
-                         result_incguard="_C4CORE_SINGLE_HEADER_AMALGAMATED_HPP_")
+                         result_incguard="C4CORE_SINGLE_HEADER_AMALGAMATED_HPP_")
     result_with_only_first_includes = am.include_only_first(result)
     am.file_put_contents(filename, result_with_only_first_includes)
 
 
 def mkparser():
-    return am.mkparser(fastfloat=(True, "enable fastfloat library"),
-                       stl=(True, "enable stl interop"))
+    parser = am.mkparser(fastfloat=(True, "enable use of fastfloat library"),
+                         fastfloat_sys=(False, """include fastfloat from
+                         the system and do not amalgate it. By default, the
+                         version of fastfloat bundled with c4core is
+                         amalgamated. When this option is enabled,
+                         fastfloat is not amalgamated, but will
+                         instead be #included from the system"""),
+                         stl=(True, "enable stl interop"))
+    return parser
 
 
 if __name__ == "__main__":
     args = mkparser().parse_args()
     amalgamate_c4core(filename=args.output,
                       with_fastfloat=args.fastfloat,
-                      with_stl=args.stl)
+                      with_stl=args.stl,
+                      with_fastfloat_sys=args.fastfloat_sys)

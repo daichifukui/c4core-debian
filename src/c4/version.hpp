@@ -1,12 +1,12 @@
-#ifndef _C4_VERSION_HPP_
-#define _C4_VERSION_HPP_
+#ifndef C4_VERSION_HPP_
+#define C4_VERSION_HPP_
 
 /** @file version.hpp */
 
-#define C4CORE_VERSION "0.2.11"
+#define C4CORE_VERSION "0.6.0"
 #define C4CORE_VERSION_MAJOR 0
-#define C4CORE_VERSION_MINOR 2
-#define C4CORE_VERSION_PATCH 11
+#define C4CORE_VERSION_MINOR 6
+#define C4CORE_VERSION_PATCH 0
 
 #include <c4/export.hpp>
 
@@ -19,4 +19,4 @@ C4CORE_EXPORT int version_patch();
 
 } // namespace c4
 
-#endif /* _C4_VERSION_HPP_ */
+#endif /* C4_VERSION_HPP_ */

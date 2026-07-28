@@ -16,6 +16,7 @@ cmake_minimum_required(VERSION 3.12 FATAL_ERROR)
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_LIST_DIR})
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
+include(GNUInstallDirs)
 include(CMakeDependentOption)
 include(ConfigurationTypes)
 include(CreateSourceGroup)
@@ -551,8 +552,8 @@ macro(_c4_handle_semantic_version version)
         set(_patch 1)
         set(_tweak)
     else()
-        string(REGEX REPLACE "([0-9]+)[-_.]?(.*)" "\\2" _tweak ${_patch}) # do this first
         string(REGEX REPLACE "([0-9]+)[-_.]?(.*)" "\\1" _patch ${_patch}) # ... because this replaces _patch
+        string(REGEX REPLACE "([0-9]+)[-_.]?(.*)" "\\2" _tweak ${_patch}) # do this first
     endif()
     # because cmake handles only numeric tweak fields, make sure to skip our
     # semantic tweak field if it is not numeric
@@ -563,6 +564,11 @@ macro(_c4_handle_semantic_version version)
         set(_safe_tweak)
         set(_safe_version ${_major}.${_minor}.${_patch})
     endif()
+    if(_major EQUAL 0)
+        set(_soname ${_major}.${_minor})
+    else()
+        set(_soname ${_major})
+    endif()
     c4_setg(PROJECT_VERSION_FULL ${version})
     c4_setg(PROJECT_VERSION ${_safe_version})
     c4_setg(PROJECT_VERSION_MAJOR ${_major})
@@ -570,6 +576,7 @@ macro(_c4_handle_semantic_version version)
     c4_setg(PROJECT_VERSION_PATCH ${_patch})
     c4_setg(PROJECT_VERSION_TWEAK "${_safe_tweak}")
     c4_setg(PROJECT_VERSION_TWEAK_FULL "${_tweak}")
+    c4_setg(PROJECT_SONAME ${_soname})
     c4_setg(${prefix}_VERSION_FULL ${version})
     c4_setg(${prefix}_VERSION ${_safe_version})
     c4_setg(${prefix}_VERSION_MAJOR ${_major})
@@ -577,6 +584,7 @@ macro(_c4_handle_semantic_version version)
     c4_setg(${prefix}_VERSION_PATCH ${_patch})
     c4_setg(${prefix}_VERSION_TWEAK "${_safe_tweak}")
     c4_setg(${prefix}_VERSION_TWEAK_FULL "${_tweak}")
+    c4_setg(${prefix}_SONAME ${_soname})
     c4_setg(${_c4_uprefix}VERSION_FULL ${version})
     c4_setg(${_c4_uprefix}VERSION ${_safe_version})
     c4_setg(${_c4_uprefix}VERSION_MAJOR ${_major})
@@ -584,6 +592,7 @@ macro(_c4_handle_semantic_version version)
     c4_setg(${_c4_uprefix}VERSION_PATCH ${_patch})
     c4_setg(${_c4_uprefix}VERSION_TWEAK "${_safe_tweak}")
     c4_setg(${_c4_uprefix}VERSION_TWEAK_FULL "${_tweak}")
+    c4_setg(${_c4_uprefix}VERSION_SONAME ${_soname})
 endmacro()
 
 
@@ -913,7 +922,7 @@ set(_C4_PEDANTIC_FLAGS_GCC ${_C4_PEDANTIC_FLAGS_COMMON}
     -Wuseless-cast # cast to the same type
     )
 
-if(CMAKE_CXX_COMPILER_ID STREQUAL "")
+if((NOT CMAKE_CXX_COMPILER_ID) OR (CMAKE_CXX_COMPILER_ID STREQUAL ""))
     message(FATAL_ERROR "project() must be called before including this file")
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL GNU)
     if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 6.0)
@@ -1950,30 +1959,17 @@ function(c4_add_target target)
         c4_err("must be either LIBRARY or EXECUTABLE")
     endif()
 
-    _c4_handle_arg(SHARED_MACRO ${_c4_uprefix}MACRO)
+    _c4_handle_arg(SHARED_MACRO ${_c4_uprefix}SHARED)
     _c4_handle_arg(SHARED_EXPORTS ${_c4_uprefix}EXPORTS)
     _c4_handle_arg_or_fallback(SOURCE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
-    function(_c4_transform_to_full_path list all)
-        set(l)
-        foreach(f ${${list}})
-            if(NOT IS_ABSOLUTE "${f}")
-                set(f "${_SOURCE_ROOT}/${f}")
-            endif()
-            list(APPEND l "${f}")
-        endforeach()
-        set(${list} "${l}" PARENT_SCOPE)
-        set(cp ${${all}})
-        list(APPEND cp ${l})
-        set(${all} ${cp} PARENT_SCOPE)
-    endfunction()
-    _c4_transform_to_full_path(          _SOURCES allsrc)
-    _c4_transform_to_full_path(          _HEADERS allsrc)
-    _c4_transform_to_full_path(   _PUBLIC_SOURCES allsrc)
-    _c4_transform_to_full_path(_INTERFACE_SOURCES allsrc)
-    _c4_transform_to_full_path(  _PRIVATE_SOURCES allsrc)
-    _c4_transform_to_full_path(   _PUBLIC_HEADERS allsrc)
-    _c4_transform_to_full_path(_INTERFACE_HEADERS allsrc)
-    _c4_transform_to_full_path(  _PRIVATE_HEADERS allsrc)
+    _c4_transform_to_full_path(          _SOURCES allsrc ${_SOURCE_ROOT})
+    _c4_transform_to_full_path(          _HEADERS allsrc ${_SOURCE_ROOT})
+    _c4_transform_to_full_path(   _PUBLIC_SOURCES allsrc ${_SOURCE_ROOT})
+    _c4_transform_to_full_path(_INTERFACE_SOURCES allsrc ${_SOURCE_ROOT})
+    _c4_transform_to_full_path(  _PRIVATE_SOURCES allsrc ${_SOURCE_ROOT})
+    _c4_transform_to_full_path(   _PUBLIC_HEADERS allsrc ${_SOURCE_ROOT})
+    _c4_transform_to_full_path(_INTERFACE_HEADERS allsrc ${_SOURCE_ROOT})
+    _c4_transform_to_full_path(  _PRIVATE_HEADERS allsrc ${_SOURCE_ROOT})
     create_source_group("" "${_SOURCE_ROOT}" "${allsrc}")
     # is the target name prefixed with the project prefix?
     string(REGEX MATCH "${_c4_prefix}::.*" target_is_prefixed "${target}")
@@ -2027,12 +2023,11 @@ function(c4_add_target target)
                 set(compiled_target ON)
                 set_target_properties(${target} PROPERTIES VERSION ${${_c4_prefix}_VERSION})
                 if("${_blt}" STREQUAL SHARED)
-                    set_target_properties(${target} PROPERTIES SOVERSION ${${_c4_prefix}_VERSION})
+                    set_target_properties(${target} PROPERTIES SOVERSION ${${_c4_prefix}_SONAME})
                 endif()
                 # exports for shared libraries
                 if(WIN32)
                     if("${_blt}" STREQUAL SHARED)
-                        set_target_properties(${target} PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
                         target_compile_definitions(${target} PUBLIC ${_SHARED_MACRO})
                         target_compile_definitions(${target} PRIVATE $<BUILD_INTERFACE:${_SHARED_EXPORTS}>)
                         # save the name of the macro for later use when(if) incorporating this library
@@ -2180,6 +2175,21 @@ function(c4_add_target target)
         endif()
     endif()
 endfunction() # add_target
+
+
+function(_c4_transform_to_full_path list accumlist _SOURCE_ROOT)
+    set(l)
+    foreach(f ${${list}})
+        if(NOT IS_ABSOLUTE "${f}")
+            set(f "${_SOURCE_ROOT}/${f}")
+        endif()
+        list(APPEND l "${f}")
+    endforeach()
+    set(${list} "${l}" PARENT_SCOPE)
+    set(cp "${${accumlist}}")
+    list(APPEND cp "${l}")
+    set(${accumlist} "${cp}" PARENT_SCOPE)
+endfunction()
 
 
 function(_c4_link_with_libs target link_type libs incorporate)
@@ -2792,9 +2802,9 @@ endfunction()
 
 
 macro(_c4_setup_install_vars)
-    set(_RUNTIME_INSTALL_DIR   bin/)
-    set(_ARCHIVE_INSTALL_DIR   lib/)
-    set(_LIBRARY_INSTALL_DIR   lib/) # TODO on Windows, ARCHIVE and LIBRARY dirs must be different to prevent name clashes
+    set(_RUNTIME_INSTALL_DIR   ${CMAKE_INSTALL_BINDIR}/)
+    set(_ARCHIVE_INSTALL_DIR   ${CMAKE_INSTALL_LIBDIR}/)
+    set(_LIBRARY_INSTALL_DIR   ${CMAKE_INSTALL_LIBDIR}/) # TODO on Windows, ARCHIVE and LIBRARY dirs must be different to prevent name clashes
     set(_INCLUDE_INSTALL_DIR   include/)
     set(_OBJECTS_INSTALL_DIR   obj/)
     set(_SYSCONFIG_INSTALL_DIR etc/${_c4_lcprefix}/)
@@ -2898,11 +2908,24 @@ ${ARGN}
     if(_GTEST)
         c4_log("testing requires googletest")
         if(NOT TARGET gtest)
-            c4_import_remote_proj(gtest ${CMAKE_CURRENT_BINARY_DIR}/ext/gtest
+            set(gtestversion 1.17.0)
+            set(gtesttag v${gtestversion})
+            # required: fall back when using c++11
+            if(CMAKE_CXX_STANDARD VERSION_LESS_EQUAL 11)
+                set(gtestversion 1.12.1)
+                set(gtesttag release-${gtestversion})
+            # required: fall back when using c++14
+            elseif(CMAKE_CXX_STANDARD VERSION_LESS_EQUAL 14)
+                # note: they claim that v1.16.0 supports c++14, but
+                # that's not the case. The earliest version that we have
+                # seen working with for c++14 is this one:
+                set(gtestversion 1.14.0)
+                set(gtesttag v${gtestversion})
+            endif()
+            c4_import_remote_proj(gtest-${gtestversion} ${CMAKE_CURRENT_BINARY_DIR}/ext/gtest
                 REMOTE
                   GIT_REPOSITORY https://github.com/google/googletest.git
-                  # this is the latest release to support C++11
-                  GIT_TAG release-1.12.1 #GIT_SHALLOW ON
+                  GIT_TAG ${gtesttag} GIT_SHALLOW ON
                 OVERRIDE
                   BUILD_GTEST ON
                   BUILD_GMOCK OFF
@@ -2916,22 +2939,36 @@ ${ARGN}
             if((CMAKE_CXX_COMPILER_ID STREQUAL "GNU") AND
               (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 4.8) AND
               (CMAKE_CXX_COMPILER_VERSION VERSION_LESS 5.0))
-                _c4_get_subproject_property(gtest SRC_DIR _gtest_patch_src_dir)
+                _c4_get_subproject_property(gtest-${gtestversion} SRC_DIR _gtest_patch_src_dir)
                 apply_patch("${_c4_project_dir}/compat/gtest_gcc-4.8.patch"
                   "${_gtest_patch_src_dir}"
                   "${_gtest_patch_src_dir}/.gtest_gcc-4.8.patch")
                 unset(_gtest_patch_src_dir)
                 target_compile_options(gtest PUBLIC -include ${_c4_project_dir}/compat/c4/gcc-4.8.hpp)
+            elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+                if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 13)
+                    target_compile_options(gtest PRIVATE -Wno-reserved-identifier)
+                endif()
+                if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 21)
+                    target_compile_options(gtest PRIVATE -Wno-character-conversion)
+                endif()
             endif()
         endif()
     endif()
     if(_DOCTEST)
         c4_log("testing requires doctest")
         if(NOT TARGET doctest)
-            c4_import_remote_proj(doctest ${CMAKE_CURRENT_BINARY_DIR}/ext/doctest
+            set(doctestversion 2.5.2)
+            # starting on v2.5.0, doctest dropped support for gcc 4.x,
+            # so fall back to 2.4.12 when using gcc 4
+            # see https://github.com/doctest/doctest/issues/1112
+            if((CMAKE_CXX_COMPILER_ID STREQUAL "GNU") AND (CMAKE_CXX_COMPILER_VERSION VERSION_LESS 5.0))
+                set(doctestversion 2.4.12)
+            endif()
+            c4_import_remote_proj(doctest-${doctestversion} ${CMAKE_CURRENT_BINARY_DIR}/ext/doctest-${doctestversion}
                 REMOTE
                   GIT_REPOSITORY https://github.com/onqtam/doctest.git
-                  GIT_TAG v2.4.11 #GIT_SHALLOW ON
+                  GIT_TAG v${doctestversion} GIT_SHALLOW ON
                 OVERRIDE
                   DOCTEST_WITH_TESTS OFF
                   DOCTEST_WITH_MAIN_IN_STATIC_LIB ON
@@ -2952,6 +2989,7 @@ function(c4_add_test target)
     _c4_handle_args(_ARGS ${ARGN}
       _ARGS0  # zero-value macro arguments
       _ARGS1  # one-value macro arguments
+        SUFFIX
         WORKING_DIRECTORY
       _ARGSN  # multi-value macro arguments
         ARGS
@@ -2965,11 +3003,11 @@ function(c4_add_test target)
         set(cmd_pfx ${CMAKE_CROSSCOMPILING_EMULATOR})
     endif()
     if(${CMAKE_VERSION} VERSION_LESS "3.16.0")
-        add_test(NAME ${target}
+        add_test(NAME ${target}${_SUFFIX}
             COMMAND ${cmd_pfx} "$<TARGET_FILE:${target}>" ${_ARGS}
             ${_WORKING_DIRECTORY})
     else()
-        add_test(NAME ${target}
+        add_test(NAME ${target}${_SUFFIX}
             COMMAND ${cmd_pfx} "$<TARGET_FILE:${target}>" ${_ARGS}
             ${_WORKING_DIRECTORY}
             COMMAND_EXPAND_LISTS)
@@ -3311,7 +3349,7 @@ function(c4_setup_coverage)
     endif()
     set(${_c4_uprefix}COVERAGE_FLAGS "${covflags}" CACHE STRING "coverage compilation flags")
     set(${_c4_uprefix}COVERAGE_LCOV_ARGS " " CACHE STRING "extra flags to pass to lcov")
-    set(${_c4_uprefix}COVERAGE_GENHTML_ARGS "--title ${_c4_lcprefix} --demangle-cpp --sort --function-coverage --branch-coverage --prefix '${CMAKE_SOURCE_DIR}' --prefix '${CMAKE_BINARY_DIR}'" CACHE STRING "arguments to pass to genhtml" FORCE)
+    set(${_c4_uprefix}COVERAGE_GENHTML_ARGS "--demangle-cpp --function-coverage --branch-coverage" CACHE STRING "arguments to pass to genhtml" FORCE)
     set(${_c4_uprefix}COVERAGE_INCLUDE src CACHE STRING "relative paths to include in the coverage, relative to CMAKE_SOURCE_DIR")
     set(${_c4_uprefix}COVERAGE_EXCLUDE bm;build;extern;ext;src/c4/ext;test CACHE STRING "relative paths to exclude from the coverage, relative to CMAKE_SOURCE_DIR")
     set(${_c4_uprefix}COVERAGE_EXCLUDE_ABS /usr CACHE STRING "absolute paths to exclude from the coverage")
@@ -3330,7 +3368,7 @@ function(c4_setup_coverage)
     function(_c4cov_transform_filters var reldir)
         set(_filters)
         foreach(pat ${${var}})
-            list(APPEND _filters "'${reldir}${pat}/*'")
+            list(APPEND _filters "\"${reldir}${pat}/*\"")
         endforeach()
         set(${var} ${_filters} PARENT_SCOPE)
     endfunction()
@@ -3374,7 +3412,9 @@ function(c4_setup_coverage)
     set(sd "${CMAKE_SOURCE_DIR}")
     set(bd "${CMAKE_BINARY_DIR}")
     set(coverage_result ${bd}/lcov/index.html)
-    set(lcov_result ${bd}/coverage3-final_filtered.lcov)
+    set(lcov_dir lcov-tmp)
+    set(lcov_name result.lcov)
+    set(lcov_result ${bd}/${lcov_dir}/${lcov_name})
     set(lcov_flags "${_LCOV_ARGS} ${${_c4_uprefix}COVERAGE_LCOV_ARGS}")
     #string(APPEND lcov_flags " -v -v --debug")
     if(${_c4_uprefix}COVERAGE_LCOV_IGNORE_ERR)
@@ -3395,20 +3435,124 @@ function(c4_setup_coverage)
         c4_err("Coverage tools not available")
     endif()
     #
-    separate_arguments(lcov_flags NATIVE_COMMAND ${lcov_flags})
-    separate_arguments(_GENHTML_ARGS NATIVE_COMMAND ${_GENHTML_ARGS})
+    string(REPLACE ";" " " _EXCLUDE "${_EXCLUDE} ${_EXCLUDE_ABS}")
+    string(REPLACE "${bd}" "\$BINDIR" _EXCLUDE "${_EXCLUDE}") # do this before the srcdir
+    string(REPLACE "${sd}" "\$SRCDIR" _EXCLUDE "${_EXCLUDE}")
+    set(covenv "${CMAKE_BINARY_DIR}/coverage_env.sh")
+    set(covscript "${CMAKE_BINARY_DIR}/coverage_run.sh")
+    set(covdelta "${CMAKE_BINARY_DIR}/coverage_delta.sh")
+    function(_mkscript name contents)
+        file(WRITE "${name}" "${contents}")
+        execute_process(COMMAND chmod a+x "${name}")
+    endfunction()
+    _mkscript("${covenv}" "#!/bin/bash
+
+CMAKE=\${CMAKE:-${CMAKE_COMMAND}}
+
+SRCDIR=\${SRCDIR:-\"${sd}\"}
+BINDIR=\${BINDIR:-\"${bd}\"}
+
+TARGET_BUILD=\${TARGET:-${_c4_lprefix}test-build}
+TARGET_RUN=\${TARGET:-${_c4_lprefix}test-run}
+
+TITLE=\${TITLE:-${_c4_lcprefix}}
+
+LCOV=\${LCOV:-${LCOV}}
+LCOV_FLAGS=\${LCOV_FLAGS:- ${lcov_flags}}
+LCOV_FLAGS_EXTRA=\${LCOV_FLAGS_EXTRA:-}
+LCOV_ARGS=\"\$LCOV_FLAGS \$LCOV_FLAGS_EXTRA\"
+
+LCOV_EXCLUDE=\${LCOV_EXCLUDE:-${_EXCLUDE}}
+LCOV_EXCLUDE_EXTRA=\${LCOV_EXCLUDE_EXTRA:-}
+
+LCOV_DIFF=\${LCOV_DIFF:-lcov-diff}
+LCOV_DIFF_FLAGS=\${LCOV_DIFF_FLAGS:-}
+
+GENHTML=\${GENHTML:-${GENHTML}}
+GENHTML_DIRS=\${GENHTML_DIRS:- --prefix \"\$SRCDIR\" --prefix \"\$BINDIR\"}
+GENHTML_FLAGS=\${GENHTML_FLAGS:- ${_GENHTML_ARGS}}
+GENHTML_FLAGS_EXTRA=\${GENHTML_FLAGS_EXTRA:-}
+GENHTML_ARGS=\"\$GENHTML_FLAGS \$GENHTML_FLAGS_EXTRA --title \\\"\$TITLE\\\" \$GENHTML_DIRS\"
+")
+    _mkscript("${covscript}" "#!/bin/bash
+
+set -xeuo pipefail
+
+cd \$(dirname \$0)
+
+source coverage_env.sh
+
+#COV_ID=\${COV_ID:-\$(git rev-parse --short HEAD)}
+COV_ID=\${COV_ID:-}
+LCOVDIR=\${LCOVDIR:-\"\$BINDIR/${lcov_dir}\$COV_ID\"}
+RESULT_LCOV=\${RESULT_LCOV:-\"\$LCOVDIR/${lcov_name}\"}
+RESULT_GENHTML=\${RESULT_GENHTML:-\"\$BINDIR/lcov\$COV_ID\"}
+
+mkdir -p \"\$LCOVDIR\"
+
+\$CMAKE --build \"\$BINDIR\" --target \$TARGET_BUILD --parallel
+
+\$LCOV \$LCOV_ARGS -q --zerocounters --directory .
+\$LCOV \$LCOV_ARGS -q --no-external --capture --base-directory \"\$SRCDIR\" --directory . --initial --output-file \"\$LCOVDIR\"/tmp0before.lcov
+
+\$CMAKE --build \"\$BINDIR\" --target \$TARGET_RUN --parallel \\
+    || echo \"Error: failed running the target. Proceeding with coverage, but results may be affected or even empty.\"
+
+\$LCOV \$LCOV_ARGS -q --no-external --capture --base-directory \"\$SRCDIR\" --directory . --output-file \"\$LCOVDIR\"/tmp1after.lcov
+\$LCOV \$LCOV_ARGS -q --add-tracefile \"\$LCOVDIR\"/tmp0before.lcov --add-tracefile \"\$LCOVDIR\"/tmp1after.lcov --output-file \"\$LCOVDIR\"/tmp2final.lcov
+\$LCOV \$LCOV_ARGS -q --remove \"\$LCOVDIR/tmp2final.lcov\" \$LCOV_EXCLUDE \$LCOV_EXCLUDE_EXTRA --output-file \"\$RESULT_LCOV\"
+
+\$GENHTML \"\$RESULT_LCOV\" -o \"\$RESULT_GENHTML\" \$GENHTML_ARGS
+
+set +e
+
+echo \"Success! Coverage report at: \"
+echo \"    \$RESULT_GENHTML/index.html\"
+")
+    _mkscript("${covdelta}" "#!/bin/bash
+
+set -xeuo pipefail
+
+BEFORE=\$(realpath \"\$1\")
+AFTER=\$(realpath \"\$2\")
+
+[ -f \"\$BEFORE\" ] || (echo \"\$BEFORE: file not found\" ; exit 1)
+[ -f \"\$AFTER\" ] || (echo \"\$AFTER: file not found\" ; exit 1)
+
+cd \$(dirname \$0)
+
+source coverage_env.sh
+
+DELTA=\${DELTA:-delta01}
+
+LCOVDIR=\${LCOVDIR:-\"\$BINDIR/lcov-tmp\"}
+mkdir -p \"\$LCOVDIR\"
+
+d01=\"\$LCOVDIR/\$DELTA.0_to_1\"
+d10=\"\$LCOVDIR/\$DELTA.1_to_0\"
+del=\"\$LCOVDIR/\$DELTA\"
+
+\$LCOV \$LCOV_ARGS -q --subtract \"\$BEFORE\" --output-file \"\$d01.lcov\" \"\$AFTER\"
+\$LCOV \$LCOV_ARGS -q --subtract \"\$AFTER\"  --output-file \"\$d10.lcov\" \"\$BEFORE\"
+\$LCOV \$LCOV_ARGS -q --add-tracefile \"\$d01.lcov\" --add-tracefile \"\$d10.lcov\" --output-file \"\$del.lcov\"
+
+\$GENHTML \"\$d01.lcov\" -o \"\$DELTA.0_to_1.genhtml\" \$GENHTML_ARGS --ignore-errors inconsistent,corrupt,category,range
+\$GENHTML \"\$d10.lcov\" -o \"\$DELTA.1_to_0.genhtml\" \$GENHTML_ARGS --ignore-errors inconsistent,corrupt,category,range
+\$GENHTML \"\$del.lcov\" -o \"\$DELTA.genhtml\" \$GENHTML_ARGS --ignore-errors inconsistent,corrupt,category,range
+
+set +e
+
+cat <<EOF
+Success! Coverage reports at:
+    \$DELTA.0_to_1.genhtml/index.html
+    \$DELTA.1_to_0.genhtml/index.html
+    \$DELTA.genhtml/index.html
+EOF
+")
     add_custom_target(${_c4_lprefix}coverage
         BYPRODUCTS ${coverage_result} ${lcov_result}
-        COMMAND echo "cd ${CMAKE_BINARY_DIR}"
-        COMMAND ${LCOV} ${lcov_flags} -q --zerocounters --directory .
-        COMMAND ${LCOV} ${lcov_flags} -q --no-external --capture --base-directory "${sd}" --directory . --output-file ${bd}/coverage0-before.lcov --initial
-        COMMAND ${CMAKE_COMMAND} --build . --target ${_c4_lprefix}test-run || echo "Failed running the tests. Proceeding with coverage, but results may be affected or even empty."
-        COMMAND ${LCOV} ${lcov_flags} -q --no-external --capture --base-directory "${sd}" --directory . --output-file ${bd}/coverage1-after.lcov
-        COMMAND ${LCOV} ${lcov_flags} -q --add-tracefile ${bd}/coverage0-before.lcov --add-tracefile ${bd}/coverage1-after.lcov --output-file ${bd}/coverage2-final.lcov
-        COMMAND ${LCOV} ${lcov_flags} -q --remove ${bd}/coverage2-final.lcov ${_EXCLUDE} ${EXCLUDE_ABS} --output-file ${bd}/coverage3-final_filtered.lcov
-        COMMAND ${GENHTML} ${lcov_result} -o ${bd}/lcov ${_GENHTML_ARGS}
-        COMMAND echo "Coverage report: ${coverage_result}"
-        DEPENDS ${_c4_lprefix}test-build
+        COMMAND "${covscript}"
+        #DEPENDS ${_c4_lprefix}test-build
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
         COMMENT "${_c4_prefix} coverage: LCOV report at ${coverage_result}"
         #VERBATIM
