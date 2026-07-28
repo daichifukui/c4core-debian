@@ -2,13 +2,12 @@ Source: c4core
 Section: libs
 Maintainer: Gabriel Barrantes <gabriel.barrantes.dev@outlook.com>
 Build-Depends: cmake, debhelper-compat (= 13), debugbreak
-Standards-Version: 4.7.3
+Standards-Version: 4.7.4
 Homepage: https://github.com/biojppm/c4core
 Vcs-Browser: https://salsa.debian.org/debian/c4core
 Vcs-Git: https://salsa.debian.org/debian/c4core.git
-Rules-Requires-Root: no
 
-Package: libc4core0
+Package: libc4core0.2.11
 Architecture: any
 Multi-Arch: same
 Depends: ${misc:Depends}, ${shlibs:Depends}
@@ -26,11 +25,28 @@ Description: low-latency, low-level C++ library
  Some other utilities have equivalent under consideration for C++
  standardisation; and yet some other utilities have no equivalent
  under consideration.
+ .
+ Upstream has confirmed that ABI may change on every release within
+ the 0.x series; the package name tracks the upstream SONAME
+ accordingly. See #1134117.
+
+Package: libc4core0
+Section: oldlibs
+Architecture: any
+Multi-Arch: same
+Depends: ${misc:Depends}, libc4core0.2.11 (>= ${source:Version})
+Description: transitional dummy package for libc4core
+ This is a transitional dummy package that lets packages still
+ declaring a dependency on libc4core0 upgrade cleanly to
+ libc4core0.2.11. It carries no files itself and does not by itself
+ address binary compatibility; reverse dependencies must still be
+ rebuilt against the current SONAME. It can be removed once nothing
+ depends on it.
 
 Package: libc4core-dev
 Architecture: any
 Multi-Arch: same
-Depends: ${misc:Depends}, libc4core0 (= ${binary:Version}), debugbreak
+Depends: ${misc:Depends}, libc4core0.2.11 (= ${binary:Version}), debugbreak
 Section: libdevel
 Description: low-latency, low-level C++ library (development files)
  c4core is a library of low-level C++ utilities,

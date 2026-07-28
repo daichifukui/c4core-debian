@@ -1,5 +1,6 @@
 From: Bastian Germann <bage@debian.org>
 Subject: Prevent overriding CMAKE_INSTALL_LIBDIR
+Applied-Upstream: https://github.com/biojppm/cmake/commit/01040f82d1537c530c7918b7d1288d2f230416ea
 ---
 --- a/cmake/c4Project.cmake
 +++ b/cmake/c4Project.cmake

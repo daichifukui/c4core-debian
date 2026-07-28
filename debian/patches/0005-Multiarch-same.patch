@@ -1,3 +1,8 @@
+Description: Use GNUInstallDirs installation directories
+Author: Gabriel Barrantes <gabriel.barrantes.dev@outlook.com>
+Applied-Upstream: https://github.com/biojppm/cmake/commit/01040f82d1537c530c7918b7d1288d2f230416ea
+Last-Update: 2026-04-26
+
 Index: c4core/cmake/c4Project.cmake
 ===================================================================
 --- c4core.orig/cmake/c4Project.cmake

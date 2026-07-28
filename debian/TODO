@@ -1,0 +1,12 @@
+c4core packaging TODO
+======================
+
+* Follow-up action for the c4core 0.6.0 packaging:
+
+  When 0.6.0 is packaged, switch the SONAME/package-naming scheme to
+  track the minor version only (e.g. libc4core6, or whatever scheme
+  matches upstream's actual SOVERSION at that point -- verify with
+  abidiff/readelf against the actual 0.6.0 build rather than assuming),
+  and stop renaming the package on patch releases. Until then, keep
+  renaming the runtime package on every upstream release, per
+  confirmed upstream policy.

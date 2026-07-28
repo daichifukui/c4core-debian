@@ -1,6 +1,7 @@
 From: Fukui Daichi <a.dog.will.talk@akane.waseda.jp>
 Last-Update: 2023-01-17
 Subject: Use libfast-float-dev package
+Forwarded: not-needed
 
 ---
  bm/CMakeLists.txt | 2 +-

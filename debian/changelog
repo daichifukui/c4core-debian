@@ -1,3 +1,24 @@
+c4core (0.2.11-3) unstable; urgency=medium
+
+  * d/patches: Drop 0006-Soversion.patch.
+  * d/control:
+    - Rename runtime package libc4core0 to libc4core0.2.11.
+    - Add transitional libc4core0 package.
+    - Update libc4core-dev dependency.
+  * Rename libc4core0.install to libc4core0.2.11.install.
+  * Rename and update symbols file for libc4core0.2.11.
+  * Remove obsolete lintian override for SONAME mismatch.
+    All changes above are to restore upstream SONAME versioning.
+  * d/control:
+    - Bump Standards-Version to 4.7.4.
+    - Drop redundant Priority and Rules-Requires-Root fields.
+  * d/rules: Remove trailing whitespace.
+  * d/TODO: Follow upstream SONAME policy for the 0.x series.
+    ABI compatibility is not guaranteed between releases. (Closes: #1134117)
+  * d/patches: Add headers or update headers to comply with DEP-3
+
+ -- Fukui Daichi <a.dog.will.talk@akane.waseda.jp>  Fri, 10 Jul 2026 10:45:22 +0900
+
 c4core (0.2.11-2) unstable; urgency=medium
 
   * debian/patches:
